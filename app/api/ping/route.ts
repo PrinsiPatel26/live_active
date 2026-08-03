@@ -30,21 +30,26 @@ export async function POST(request: Request) {
       ? forwardedFor.split(",")[0].trim()
       : "";
 
-    let country = "Unknown";
+    const isLocalIp = !ip || ip === "::1" || ip === "127.0.0.1" || ip.startsWith("127.");
+    let country = isLocalIp ? "Local Dev" : "Unknown";
 
     try {
       const geoResponse = await fetch(
-        ip
+        ip && !isLocalIp
           ? `https://ipapi.co/${ip}/json/`
           : `https://ipapi.co/json/`
       );
 
       if (geoResponse.ok) {
         const geo = await geoResponse.json();
-        country = geo.country_name || "Unknown";
+        country = geo.country_name || geo.country || (isLocalIp ? "Local Dev" : "Unknown");
       }
     } catch (e) {
       console.log("Geo lookup failed:", e);
+    }
+
+    if (isLocalIp && !country) {
+      country = "Local Dev";
     }
 
     const { error } = await supabase

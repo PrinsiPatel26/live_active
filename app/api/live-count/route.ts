@@ -46,17 +46,23 @@ export async function GET() {
     );
   }
 
+  const uniqueActiveSessions = new Set(
+    (activeVisitors ?? [])
+      .map((visitor) => visitor.session_id)
+      .filter((sessionId): sessionId is string => Boolean(sessionId))
+  );
+
   const activeCountries = new Set(
-    (activeVisitors ?? []).map(
-      (visitor) => visitor.country
-    )
+    (activeVisitors ?? [])
+      .map((visitor) => (visitor.country || "Unknown").trim())
+      .filter(Boolean)
   ).size;
 
   return NextResponse.json({
     success: true,
 
     activeVisitors:
-      activeVisitors?.length ?? 0,
+      uniqueActiveSessions.size,
 
     totalVisitors:
       totalVisitors ?? 0,
@@ -64,7 +70,7 @@ export async function GET() {
     activeCountries,
 
     heartbeatsPerMinute:
-      activeVisitors?.length ?? 0,
+      uniqueActiveSessions.size,
 
     visitors:
       activeVisitors ?? [],
