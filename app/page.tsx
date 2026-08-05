@@ -171,21 +171,6 @@ async function fetchDashboardData(): Promise<DashboardData> {
   };
 }
 
-function createSessionId() {
-  const cryptoApi = globalThis.crypto;
-
-  if (cryptoApi && typeof cryptoApi.randomUUID === 'function') {
-    return cryptoApi.randomUUID();
-  }
-
-  return 'session-' +
-    Date.now().toString(36) +
-    '-' +
-    Math.random().toString(36).slice(2, 10) +
-    '-' +
-    Math.random().toString(36).slice(2, 8);
-}
-
 export default function Home() {
   const [dashboard, setDashboard] = useState<DashboardData>({
     activeVisitors: 0,
@@ -202,7 +187,7 @@ export default function Home() {
 
   useEffect(() => {
     const pageSessionId =
-      window.localStorage.getItem('live_visitor_session_id') || createSessionId();
+      window.localStorage.getItem('live_visitor_session_id') || crypto.randomUUID();
 
     window.localStorage.setItem('live_visitor_session_id', pageSessionId);
 
